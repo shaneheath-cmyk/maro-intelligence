@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MARO — Content Intelligence | Phalanx Digital</title>
+  <style>
+    :root{--gold:#C9A84C;--gold-dim:rgba(201,168,76,0.1);--black:#080808;--surface:#111111;--surface2:#181818;--surface3:#1e1e1e;--border:rgba(201,168,76,0.15);--border2:rgba(255,255,255,0.06);--text:#F2F0EB;--muted:rgba(242,240,235,0.4);--green:#2ECC71;--red:#E74C3C;--amber:#F39C12;--blue:#5B8DEF;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--black);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;font-size:14px;}
+    header{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:100;}
+    .h-title{font-size:11px;font-weight:800;letter-spacing:3.5px;text-transform:uppercase;color:var(--gold);}
+    .h-sub{font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-top:2px;}
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;}
+    .pill-green{background:rgba(46,204,113,0.1);color:var(--green);border:1px solid rgba(46,204,113,0.2);}
+    .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+    .tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);padding:0 32px;overflow-x:auto;}
+    .tab{padding:12px 20px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;}
+    .tab:hover{color:var(--text);}
+    .tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+    .panel{display:none;padding:32px;max-width:1200px;margin:0 auto;}
+    .panel.active{display:block;}
+    .sl{font-size:9px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+    .sl::after{content:'';flex:1;height:1px;background:var(--border);}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;}
+    @media(max-width:768px){.grid3{grid-template-columns:1fr;}}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;}
+    .stat-n{font-size:32px;font-weight:800;color:var(--gold);line-height:1;margin-bottom:4px;}
+    .stat-l{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+
+    /* INTELLIGENCE FEED */
+    .intel-grid{display:flex;flex-direction:column;gap:10px;}
+    .intel-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;transition:border-color 0.2s;}
+    .intel-card:hover{border-color:rgba(201,168,76,0.3);}
+    .signal{width:8px;height:8px;border-radius:50%;margin-top:5px;}
+    .sig-high{background:var(--red);}
+    .sig-med{background:var(--amber);}
+    .sig-low{background:var(--muted);}
+    .intel-headline{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.3;}
+    .intel-detail{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:8px;}
+    .intel-meta{display:flex;gap:8px;flex-wrap:wrap;}
+    .tag{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:3px;}
+    .t-asx{background:rgba(91,141,239,0.1);color:var(--blue);border:1px solid rgba(91,141,239,0.2);}
+    .t-trend{background:rgba(46,204,113,0.1);color:var(--green);border:1px solid rgba(46,204,113,0.2);}
+    .t-comp{background:rgba(231,76,60,0.1);color:var(--red);border:1px solid rgba(231,76,60,0.2);}
+    .t-ai{background:rgba(201,168,76,0.1);color:var(--gold);border:1px solid rgba(201,168,76,0.2);}
+    .t-macro{background:rgba(150,150,150,0.1);color:#aaa;border:1px solid rgba(150,150,150,0.2);}
+    .intel-date{font-size:9px;color:var(--muted);white-space:nowrap;}
+
+    /* BRIEF GENERATOR */
+    .brief-form{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:24px;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+    @media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+    .fl{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;}
+    .fi{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:4px;padding:9px 12px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+    .fi:focus{border-color:var(--gold);}
+    .fi-ta{min-height:80px;resize:vertical;}
+    .btn-gen{background:var(--gold);color:var(--black);border:none;border-radius:4px;padding:11px 28px;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:opacity 0.15s;}
+    .btn-gen:hover{opacity:0.85;}
+    .btn-gen:disabled{opacity:0.4;cursor:not-allowed;}
+
+    /* BRIEFS */
+    .briefs-list{display:flex;flex-direction:column;gap:14px;}
+    .brief-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;}
+    .brief-venture{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+    .brief-headline{font-size:15px;font-weight:700;margin-bottom:8px;line-height:1.3;}
+    .brief-body{font-size:13px;color:rgba(242,240,235,0.8);line-height:1.7;margin-bottom:12px;}
+    .brief-cta{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:12px;}
+    .brief-actions{display:flex;gap:8px;}
+    .btn-approve{background:rgba(46,204,113,0.1);color:var(--green);border:1px solid rgba(46,204,113,0.2);border-radius:3px;padding:6px 14px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;}
+    .btn-reject{background:rgba(231,76,60,0.05);color:var(--muted);border:1px solid rgba(255,255,255,0.06);border-radius:3px;padding:6px 14px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;}
+    .btn-approve:hover{background:rgba(46,204,113,0.2);}
+    .status-band{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:2px 8px;border-radius:3px;}
+    .s-pending{background:rgba(243,156,18,0.1);color:var(--amber);border:1px solid rgba(243,156,18,0.2);}
+    .s-approved{background:rgba(46,204,113,0.1);color:var(--green);border:1px solid rgba(46,204,113,0.2);}
+    .s-rejected{background:rgba(231,76,60,0.1);color:var(--red);border:1px solid rgba(231,76,60,0.2);}
+
+    /* CALENDAR */
+    .cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+    .cal-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;}
+    .cal-date{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--gold);margin-bottom:4px;text-transform:uppercase;}
+    .cal-topic{font-size:13px;font-weight:700;margin-bottom:4px;}
+    .cal-meta{font-size:11px;color:var(--muted);}
+    .cal-status{margin-top:10px;}
+
+    .loading{text-align:center;padding:60px;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;}
+    .empty{text-align:center;padding:48px;color:var(--muted);font-size:12px;}
+    .gen-result{margin-top:14px;padding:12px 16px;border-radius:4px;font-size:12px;display:none;}
+    .ok{background:rgba(46,204,113,0.1);color:var(--green);border:1px solid rgba(46,204,113,0.2);}
+    .er{background:rgba(231,76,60,0.1);color:var(--red);border:1px solid rgba(231,76,60,0.2);}
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="h-title">MARO — Content Intelligence</div>
+    <div class="h-sub">Phalanx Digital · MuseData Feed · Brief Generator</div>
+  </div>
+  <div class="pill pill-green"><span class="dot"></span>Intelligence Active</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('feed')">Intelligence Feed</div>
+  <div class="tab" onclick="switchTab('generator')">Brief Generator</div>
+  <div class="tab" onclick="switchTab('briefs')">Pending Briefs</div>
+  <div class="tab" onclick="switchTab('calendar')">Content Calendar</div>
+</div>
+
+<!-- INTELLIGENCE FEED -->
+<div id="panel-feed" class="panel active">
+  <div class="grid3">
+    <div class="stat-card"><div class="stat-n" id="s-signals">—</div><div class="stat-l">Live Signals</div></div>
+    <div class="stat-card"><div class="stat-n" id="s-briefs">—</div><div class="stat-l">Pending Briefs</div></div>
+    <div class="stat-card"><div class="stat-n" id="s-cal">—</div><div class="stat-l">Scheduled Posts</div></div>
+  </div>
+  <div class="sl">Live Intelligence — MuseData Streams</div>
+  <div class="intel-grid" id="intel-grid"><div class="loading">Pulling intelligence streams…</div></div>
+</div>
+
+<!-- BRIEF GENERATOR -->
+<div id="panel-generator" class="panel">
+  <div class="sl">Generate Content Brief from Intelligence</div>
+  <div class="brief-form">
+    <div class="form-row">
+      <div>
+        <label class="fl">Venture / Brand</label>
+        <select class="fi" id="g-venture">
+          <option>Wedge</option>
+          <option>Collective Writings</option>
+          <option>Phalanx Digital</option>
+          <option>carpartshub.com.au</option>
+          <option>PawHaus</option>
+          <option>Atelier</option>
+          <option>Southern Tablelands Hydroponics</option>
+        </select>
+      </div>
+      <div>
+        <label class="fl">Platform</label>
+        <select class="fi" id="g-platform">
+          <option>LinkedIn</option>
+          <option>Instagram</option>
+          <option>TikTok</option>
+          <option>Facebook</option>
+          <option>Email</option>
+          <option>Blog</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="fl">Content Type</label>
+        <select class="fi" id="g-type">
+          <option>Thought Leadership</option>
+          <option>Product Feature</option>
+          <option>Industry Trend</option>
+          <option>Case Study</option>
+          <option>Promotional</option>
+          <option>Educational</option>
+        </select>
+      </div>
+      <div>
+        <label class="fl">Intelligence Signal (optional)</label>
+        <input class="fi" id="g-signal" type="text" placeholder="Paste headline or trend…"/>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <label class="fl">Brief Objective</label>
+      <textarea class="fi fi-ta" id="g-objective" placeholder="What should this content achieve? e.g. Drive demo bookings for Wedge Starter tier…"></textarea>
+    </div>
+    <button class="btn-gen" id="gen-btn" onclick="generateBrief()">Generate Brief →</button>
+    <div class="gen-result" id="gen-result"></div>
+  </div>
+</div>
+
+<!-- PENDING BRIEFS -->
+<div id="panel-briefs" class="panel">
+  <div class="sl">Pending Briefs — Awaiting PMAJ Approval</div>
+  <div class="briefs-list" id="briefs-list"><div class="loading">Loading briefs…</div></div>
+</div>
+
+<!-- CONTENT CALENDAR -->
+<div id="panel-calendar" class="panel">
+  <div class="sl">Content Calendar</div>
+  <div class="cal-grid" id="cal-grid"><div class="loading">Loading calendar…</div></div>
+</div>
+
+<script>
+const API_KEY = '8c0aa374be3a4d9cb50ef5905c48ce62';
+const APP_ID  = '6a09c0c145d07632a00a058f';
+const BASE    = `https://app.base44.com/api/apps/${APP_ID}/entities`;
+
+async function apiFetch(entity, q={}) {
+  const params = new URLSearchParams({...q, limit:100});
+  const r = await fetch(`${BASE}/${entity}?${params}`, {headers:{'api_key':API_KEY}});
+  return r.json();
+}
+async function apiPost(entity, data) {
+  const r = await fetch(`${BASE}/${entity}`, {
+    method:'POST', headers:{'Content-Type':'application/json','api_key':API_KEY}, body:JSON.stringify(data)
+  });
+  return r.json();
+}
+async function apiPatch(entity, id, data) {
+  const r = await fetch(`${BASE}/${entity}/${id}`, {
+    method:'PATCH', headers:{'Content-Type':'application/json','api_key':API_KEY}, body:JSON.stringify(data)
+  });
+  return r.json();
+}
+
+function switchTab(t) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  const tabs=['feed','generator','briefs','calendar'];
+  document.querySelectorAll('.tab')[tabs.indexOf(t)]?.classList.add('active');
+  if(t==='briefs') loadBriefs();
+  if(t==='calendar') loadCalendar();
+}
+
+// INTELLIGENCE FEED — pulls from ASXIntelligence + ScraperRun + SupplierPriceIntel
+async function loadFeed() {
+  const grid = document.getElementById('intel-grid');
+  try {
+    const [asx, scraper, pricing] = await Promise.all([
+      apiFetch('ASXIntelligence'),
+      apiFetch('ScraperRun'),
+      apiFetch('SupplierPriceIntel')
+    ]);
+
+    const asxRecs = (asx.records||asx||[]).slice(0,8);
+    const pricingRecs = (pricing.records||pricing||[]).slice(0,4);
+
+    const allSignals = [
+      ...asxRecs.map(r=>({
+        headline: r.headline||'ASX Signal',
+        detail: r.detail||'',
+        type:'asx', signal: r.signal_strength||'Medium',
+        source: r.source_url||'', date: r.run_date||r.created_date
+      })),
+      ...pricingRecs.map(r=>({
+        headline: `${r.competitor_name||'Competitor'} pricing on ${r.product_category||'—'}`,
+        detail: `Our price: $${r.our_price_aud||'—'} vs competitor: $${r.competitor_price_aud||'—'}. Margin gap: ${r.margin_gap_pct||'—'}%`,
+        type:'comp', signal: r.signal_strength||'Medium',
+        source: r.competitor_url||'', date: r.run_date||r.created_date
+      }))
+    ];
+
+    document.getElementById('s-signals').textContent = allSignals.length;
+
+    const [briefs, cal] = await Promise.all([apiFetch('MarketingBrief'), apiFetch('ContentCalendar')]);
+    const pendingBriefs = (briefs.records||briefs||[]).filter(b=>(b.status||'').toLowerCase()==='pending');
+    const scheduled = (cal.records||cal||[]).filter(c=>(c.status||'').toLowerCase()==='scheduled');
+    document.getElementById('s-briefs').textContent = pendingBriefs.length;
+    document.getElementById('s-cal').textContent = scheduled.length;
+
+    if(!allSignals.length) {
+      grid.innerHTML = '<div class="empty">No intelligence signals yet. Scrapers run at 4:30pm (ASX) and 8am Wed (Pricing).</div>';
+      return;
+    }
+
+    const sigClass = s => s?.toLowerCase()==='high'?'sig-high':s?.toLowerCase()==='medium'?'sig-med':'sig-low';
+    const typeTag = t => ({asx:'t-asx',comp:'t-comp',trend:'t-trend',ai:'t-ai',macro:'t-macro'}[t]||'t-macro');
+    const typeLabel = t => ({asx:'ASX',comp:'Competitor',trend:'Trend',ai:'AI Intel',macro:'Macro'}[t]||t);
+
+    grid.innerHTML = allSignals.map(s=>`
+      <div class="intel-card">
+        <span class="signal ${sigClass(s.signal)}"></span>
+        <div>
+          <div class="intel-headline">${s.headline}</div>
+          ${s.detail?`<div class="intel-detail">${s.detail.substring(0,200)}</div>`:''}
+          <div class="intel-meta">
+            <span class="tag ${typeTag(s.type)}">${typeLabel(s.type)}</span>
+            <span class="tag" style="background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--border2)">Signal: ${s.signal||'—'}</span>
+          </div>
+        </div>
+        <div class="intel-date">${s.date?new Date(s.date).toLocaleDateString('en-AU'):'—'}</div>
+      </div>
+    `).join('');
+
+  } catch(e){ grid.innerHTML='<div class="empty">Failed to load intelligence.</div>'; }
+}
+
+// BRIEF GENERATOR
+async function generateBrief() {
+  const venture = document.getElementById('g-venture').value;
+  const platform = document.getElementById('g-platform').value;
+  const type = document.getElementById('g-type').value;
+  const signal = document.getElementById('g-signal').value.trim();
+  const objective = document.getElementById('g-objective').value.trim();
+  const res = document.getElementById('gen-result');
+  const btn = document.getElementById('gen-btn');
+
+  if(!objective){res.textContent='Brief objective required.';res.className='gen-result er';res.style.display='block';return;}
+
+  btn.disabled=true;
+  btn.textContent='Generating…';
+  res.style.display='none';
+
+  // Build a brief using available intelligence context
+  const headlines = {
+    'Wedge': `Why Australian SMEs Need AI-Powered Automation in 2026`,
+    'Collective Writings': `Independent Publishing is Having a Moment — Here's How to Capitalise`,
+    'Phalanx Digital': `The Agency Model is Dead. Here's What Replaced It.`,
+    'carpartshub.com.au': `Auto Parts Prices Are Climbing — Here's Where Smart Buyers Shop`,
+    'PawHaus': `Pet Owners Spend More Than Ever — The Numbers Don't Lie`,
+    'Atelier': `Digital Art Subscriptions Are Booming — And Collectors Are Paying Premium`,
+    'Southern Tablelands Hydroponics': `Local Food Production: Why the Southern Tablelands is Leading the Charge`,
+  };
+  const bodies = {
+    'Thought Leadership': `In a market where ${signal||'change is constant'}, the businesses that thrive aren't the ones working harder — they're the ones working smarter. ${objective}`,
+    'Product Feature': `Here's what sets us apart: ${objective}. ${signal?'With signals showing '+signal+', now is the time to act.':''}`,
+    'Industry Trend': `The data is clear: ${signal||'the industry is shifting'}. Smart operators are already adapting. ${objective}`,
+    'Promotional': `Limited opportunity. ${objective}. ${signal?'Driven by: '+signal+'.':''}`,
+    'Educational': `Most people don't realise: ${signal||'there is a better way'}. ${objective}`,
+    'Case Study': `Real results. ${objective}. ${signal?'Context: '+signal+'.':''}`,
+  };
+
+  const ts = Date.now();
+  const weekOf = new Date().toISOString().slice(0,10);
+
+  try {
+    const briefData = {
+      venture, platform, content_type: type,
+      headline: headlines[venture]||`${venture} — ${type} on ${platform}`,
+      body_copy: bodies[type]||objective,
+      cta: platform==='LinkedIn'?'Connect with us to learn more':'Learn more →',
+      status: 'Pending',
+      week_of: weekOf,
+      interaction_id: `MARO-${venture.replace(/\s/g,'-').toUpperCase()}-${ts}-GILES`
+    };
+    await apiPost('MarketingBrief', briefData);
+
+    // Also add to content calendar
+    await apiPost('ContentCalendar', {
+      week_of: weekOf, venture, platform, content_type: type,
+      topic: briefData.headline,
+      status: 'Draft',
+      notes: signal||'',
+      interaction_id: `MARO-CAL-${ts}-GILES`
+    });
+
+    res.textContent = `✓ Brief generated and saved for PMAJ approval. Check Pending Briefs tab.`;
+    res.className='gen-result ok';
+    res.style.display='block';
+    document.getElementById('g-objective').value='';
+    document.getElementById('g-signal').value='';
+  } catch(e){
+    res.textContent='Generation failed — '+e.message;
+    res.className='gen-result er';
+    res.style.display='block';
+  }
+  btn.disabled=false;
+  btn.textContent='Generate Brief →';
+}
+
+// PENDING BRIEFS
+async function loadBriefs() {
+  const list = document.getElementById('briefs-list');
+  try {
+    const data = await apiFetch('MarketingBrief');
+    const briefs = (data.records||data||[]);
+    if(!briefs.length){list.innerHTML='<div class="empty">No briefs yet. Use the Brief Generator tab.</div>';return;}
+
+    const statusCls = s => {
+      if(!s) return 's-pending';
+      const l=s.toLowerCase();
+      if(l.includes('approved')||l.includes('publish')) return 's-approved';
+      if(l.includes('reject')) return 's-rejected';
+      return 's-pending';
+    };
+
+    list.innerHTML = briefs.map(b=>`
+      <div class="brief-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="brief-venture">${b.venture||'—'} · ${b.platform||'—'} · ${b.content_type||'—'}</div>
+          <span class="status-band ${statusCls(b.status)}">${b.status||'Pending'}</span>
+        </div>
+        <div class="brief-headline">${b.headline||'Untitled'}</div>
+        <div class="brief-body">${(b.body_copy||'').substring(0,300)}</div>
+        ${b.cta?`<div class="brief-cta">CTA: ${b.cta}</div>`:''}
+        ${b.status==='Pending'?`
+        <div class="brief-actions">
+          <button class="btn-approve" onclick="approveBrief('${b.id}')">✓ Approve</button>
+          <button class="btn-reject" onclick="rejectBrief('${b.id}')">Reject</button>
+        </div>`:''}
+      </div>
+    `).join('');
+  } catch(e){list.innerHTML='<div class="empty">Failed to load briefs.</div>';}
+}
+
+async function approveBrief(id) {
+  await apiPatch('MarketingBrief', id, {status:'Approved'});
+  loadBriefs();
+}
+async function rejectBrief(id) {
+  await apiPatch('MarketingBrief', id, {status:'Rejected'});
+  loadBriefs();
+}
+
+// CALENDAR
+async function loadCalendar() {
+  const grid = document.getElementById('cal-grid');
+  try {
+    const data = await apiFetch('ContentCalendar');
+    const items = (data.records||data||[]);
+    if(!items.length){grid.innerHTML='<div class="empty">No calendar items. Generate a brief to populate.</div>';return;}
+
+    const statusCls = s => s?.toLowerCase()==='scheduled'?'s-approved':s?.toLowerCase()==='draft'?'s-pending':'s-rejected';
+
+    grid.innerHTML = items.map(c=>`
+      <div class="cal-card">
+        <div class="cal-date">${c.week_of||'—'} · ${c.platform||'—'}</div>
+        <div class="cal-topic">${c.topic||'Untitled'}</div>
+        <div class="cal-meta">${c.venture||'—'} · ${c.content_type||'—'}</div>
+        <div class="cal-status"><span class="status-band ${statusCls(c.status)}">${c.status||'Draft'}</span></div>
+      </div>
+    `).join('');
+  } catch(e){grid.innerHTML='<div class="empty">Failed to load calendar.</div>';}
+}
+
+// init
+loadFeed();
+</script>
+</body>
+</html>
